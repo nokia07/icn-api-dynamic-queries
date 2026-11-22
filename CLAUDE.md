@@ -38,7 +38,7 @@ Smoke-test endpoint: `GET /api/v1/ping` (under WebSphere: `/icn-api-dynamic-quer
 - WebSphere 9 ships its own JPA 2.1 / Bean Validation 1.1; the WAR bundles Hibernate 5.6 (JPA 2.2) and Hibernate Validator 6.2, so the application classloader must be `PARENT_LAST` (WAR classloader policy `SINGLE`). The reference project documents `PARENT_FIRST`; that does not apply here.
 - `spring.jta.enabled=false`: with `PARENT_LAST` the bundled `javax.transaction` API clashes with WebSphere's `UserTransaction`; one datasource needs no JTA.
 - The WAR build skips Spring Boot's `repackage` (WebSphere ignores its loader and `lib-provided`) and excludes `localhost.p12` and `application-local.properties`. `WEB-INF/beans.xml` uses `bean-discovery-mode="none"` so WebSphere's CDI does not scan the app.
-- In WebSphere ICN and the API share host and port, so no CORS configuration is needed there; `cors.allowed-origins` is only set for the local profile.
+- In WebSphere ICN and the API share host and port, so no CORS configuration is needed there; `cors.allowed-origins` is only set for the local profile (`CorsConfig` is `@Profile("local")`). Outside it `IgnoreOriginFilter` hides the `Origin` header from Spring, so CORS is never validated: behind the IHS Spring sees another host/port than the browser's Origin and answered POSTs with 403 "Invalid CORS request".
 
 ## Security
 
