@@ -1,6 +1,7 @@
 -- Grupos y usuarios con acceso al diseñador de consultas dinámicas (feature DQ del plug-in de ICN).
 -- La API icn-api-dynamic-queries (DesignerAccessInterceptor) los compara con el usuario y sus grupos en WebSphere antes
--- de crear, modificar o eliminar consultas, proyectos o asociaciones; leer no los requiere.
+-- de leer, crear, modificar o eliminar consultas, proyectos o asociaciones. "Consultas" (/me/projects) no los requiere:
+-- ahí manda la seguridad por proyecto (tbl_icn_project_principals).
 -- Los cambios aplican en la siguiente solicitud (no hay caché). Sin filas ACTIVE nadie puede usar el diseñador.
 -- Debe crearse en el mismo esquema que tbl_icn_projects (el del usuario del datasource jdbc/GeneraConsDinaDS).
 

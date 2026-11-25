@@ -66,8 +66,13 @@ public class ProjectQueryService {
      * asociada; el orden (proyecto y luego asociación) lo da la consulta del repositorio.
      */
     public List<ProjectComposeResponse> findAllComposed() {
+        return compose(projectQueryRepository.findAllComposed());
+    }
+
+    /** Filas del join asociación-proyecto-consulta agrupadas por proyecto, en el orden en que llegan. */
+    public static List<ProjectComposeResponse> compose(List<ProjectQueryRow> rows) {
         Map<Long, ProjectComposeResponse> projects = new LinkedHashMap<>();
-        for (ProjectQueryRow row : projectQueryRepository.findAllComposed()) {
+        for (ProjectQueryRow row : rows) {
             projects.computeIfAbsent(row.getProject().getId(), id -> ProjectComposeResponse.from(row.getProject()))
                     .getQueries()
                     .add(ComposedQueryResponse.from(row));

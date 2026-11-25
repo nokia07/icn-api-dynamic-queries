@@ -35,4 +35,26 @@ public interface ProjectQueryRepository extends JpaRepository<ProjectQueryEntity
             + " WHERE p.id = pq.projectId AND q.id = pq.queryId"
             + " ORDER BY p.id, pq.id")
     List<ProjectQueryRow> findAllComposed();
+
+    /**
+     * Como findAllComposed, pero solo lo que el usuario ve en "Consultas": proyecto, consulta y asociación ACTIVE, y el
+     * proyecto con una fila ACTIVE de tbl_icn_project_principals con alguno de sus nombres (USER) o de sus grupos
+     * (GROUP), ya normalizados. projectId en null: todos los proyectos. Ninguna lista puede ir vacía (Oracle no admite
+     * IN ()): ProjectAccessService les agrega un valor que nunca coincide.
+     */
+    @Query("SELECT new co.com.portalup.repository.ProjectQueryRow(pq, p, q)"
+            + " FROM ProjectQueryEntity pq, ProjectEntity p, QueryEntity q"
+            + " WHERE p.id = pq.projectId AND q.id = pq.queryId"
+            + " AND (:projectId IS NULL OR p.id = :projectId)"
+            + " AND p.status = co.com.portalup.entity.ProjectStatus.ACTIVE"
+            + " AND q.status = co.com.portalup.entity.QueryStatus.ACTIVE"
+            + " AND pq.status = co.com.portalup.entity.ProjectQueryStatus.ACTIVE"
+            + " AND EXISTS (SELECT pp.id FROM ProjectPrincipalEntity pp WHERE pp.projectId = p.id"
+            + " AND pp.status = co.com.portalup.entity.ProjectPrincipalStatus.ACTIVE"
+            + " AND ((pp.type = co.com.portalup.entity.PrincipalType.USER AND pp.name IN :userNames)"
+            + " OR (pp.type = co.com.portalup.entity.PrincipalType.GROUP AND pp.name IN :groupNames)))"
+            + " ORDER BY p.id, pq.id")
+    List<ProjectQueryRow> findAccessibleComposed(@Param("projectId") Long projectId,
+                                                 @Param("userNames") List<String> userNames,
+                                                 @Param("groupNames") List<String> groupNames);
 }

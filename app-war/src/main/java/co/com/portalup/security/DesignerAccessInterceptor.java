@@ -8,8 +8,9 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * Las escrituras (todo lo que no es GET, HEAD ni OPTIONS) solo para los usuarios de los grupos del diseñador
- * (DesignerAccessService). Leer basta con estar autenticado (web.xml): "Resultados de consultas" lo usan todos.
+ * Toda la API, lecturas incluidas, solo para los usuarios de los grupos del diseñador (DesignerAccessService): con curl
+ * nadie más puede listar los proyectos ni leer las consultas. Las rutas que usan todos ("Consultas": /me/**, y
+ * /designer-access, /ping) las excluye DesignerAccessConfig. OPTIONS pasa (preflight, sin datos).
  */
 public class DesignerAccessInterceptor implements HandlerInterceptor {
 
@@ -25,11 +26,11 @@ public class DesignerAccessInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         String method = request.getMethod();
-        if ("GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method)) {
+        if ("OPTIONS".equals(method)) {
             return true;
         }
         if (!designerAccessService.canDesign()) {
-            LOG.info("Escritura rechazada: " + request.getRemoteUser() + " no pertenece a un grupo del diseñador ("
+            LOG.info("Solicitud rechazada: " + request.getRemoteUser() + " no pertenece a un grupo del diseñador ("
                     + method + " " + request.getRequestURI() + ")");
             throw new DesignerAccessDeniedException(
                     "El usuario no pertenece a un grupo con acceso al diseñador de consultas");

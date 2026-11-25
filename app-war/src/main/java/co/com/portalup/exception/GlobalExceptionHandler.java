@@ -50,6 +50,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.FORBIDDEN, ex.getMessage(), request, null);
     }
 
+    @ExceptionHandler(ProjectAccessDeniedException.class)
+    public ResponseEntity<Object> handleProjectAccessDenied(ProjectAccessDeniedException ex, WebRequest request) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(SecurityUnavailableException.class)
+    public ResponseEntity<Object> handleSecurityUnavailable(SecurityUnavailableException ex, WebRequest request) {
+        LOG.error(ex.getMessage() + " (" + path(request) + ")", ex.getCause());
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request, null);
+    }
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex, WebRequest request) {
         List<String> details = ex.getConstraintViolations().stream()

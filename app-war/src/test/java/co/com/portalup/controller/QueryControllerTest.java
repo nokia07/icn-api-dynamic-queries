@@ -106,11 +106,13 @@ class QueryControllerTest {
     }
 
     @Test
-    void readsDoNotRequireDesignerGroup() throws Exception {
+    void readsAlsoRequireDesignerGroup() throws Exception {
         when(designerAccessService.canDesign()).thenReturn(false);
-        when(queryService.findAll(null)).thenReturn(Collections.emptyList());
 
-        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk());
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE_URL + "/1")).andExpect(status().isForbidden());
+
+        verifyNoInteractions(queryService);
     }
 
     @Test
